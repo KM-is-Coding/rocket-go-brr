@@ -1,0 +1,39 @@
+name: Build macOS App
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install raylib pyinstaller
+
+      - name: Build .app bundle
+        run: |
+          pyinstaller --noconfirm --clean \
+            --windowed \
+            --name "RocketBrrr" \
+            --add-data "sprites:sprites" \
+            --collect-all raylib \
+            --collect-all pyray \
+            main.py
+
+      - name: Zip app bundle
+        run: ditto -c -k --sequesterRsrc --keepParent dist/RocketBrrr.app RocketBrrr-mac.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RocketBrrr-macos
+          path: RocketBrrr-mac.zip
